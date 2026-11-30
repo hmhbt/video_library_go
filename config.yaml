@@ -1,0 +1,29 @@
+# 服务监听配置
+server:
+  host: "0.0.0.0"
+  port: 5000
+
+# 扫描媒体目录列表
+directories:
+  #- "/srv/media_tmp/#整理完成"
+  #- "/mnt/hdd1/movies"
+   - "G:\\media_tmp"
+
+# 数据库
+database:
+  path: "library.db"
+
+paths:
+  static: "static"
+  #Debian 部署可改成 static: "/opt/video_library_go/static" （默认 "static"，systemd 下必须写绝对）
+  actor_root: "G:\\video_library_go"
+  #Debian 部署可改成 "/opt/video_library_go"
+
+# 日志 debug / info / warn / error
+log:
+  level: "info"
+
+# API 默认参数
+api:
+  default_per_page: 100
+  max_per_page: 500

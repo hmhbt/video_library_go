@@ -1,0 +1,71 @@
+# ==================== 编译产物 ====================
+video_library_go
+video_library_go.exe
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# ==================== 数据库（运行自动生成，含个人播放记录） ====================
+library.db
+library.db-wal
+library.db-shm
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*_backup.db
+
+# ==================== 本地配置 ====================
+# 说明：
+# config.yaml / deploy/config.yaml / android/local.properties
+# 已确认无敏感内容，允许作为默认配置或示例配置提交。
+# 所以这里不要写忽略它们的规则。
+#
+# 下面这些个人覆盖配置 / 临时备份不提交：
+dir.conf
+config.local.yaml
+config.local.yml
+deploy/config.local.yaml
+deploy/config.local.yml
+android/local.properties.local
+android/local.properties.bak
+
+# ==================== 运行日志 ====================
+*.log
+nohup.out
+
+# ==================== 安卓 / Gradle（本机路径、缓存、出包全不入库） ====================
+android/.gradle/
+android/build/
+android/app/build/
+android/.kotlin/
+android/captures/
+*.iml
+*.apk
+*.aab
+# ★ 不要写 *.jar：gradle/wrapper/gradle-wrapper.jar 必须提交，否则 gradlew 跑不起来
+# ★ gradlew / gradlew.bat / gradle/wrapper/* / app/src/ 都要保留
+
+# ==================== Go 模块缓存 ====================
+# 若误把 GOPATH/GOMODCACHE 指向项目目录会生成此目录，绝不能提交
+pkg/
+
+# ==================== 编辑器 / 系统 ====================
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ==================== 运行时素材 / 部署打包 ====================
+# actor_root 下的演员头像（含真实姓名，扫描/刮削生成，不入库）
+/actors/
+# 部署压缩包（内容可能含二进制与本地配置）
+deploy.zip
+*.zip
+# 发布产物（只上传 Release，不进仓库）
+/dist/

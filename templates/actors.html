@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>演员总览</title>
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+    <link href="/static/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            background: #141414;
+            color: #fff;
+            padding: 30px 40px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+            margin: 0;
+        }
+        .page-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            justify-content: space-between;
+            margin-bottom: 32px;
+            padding-bottom: 20px;
+            padding-top: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .page-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0;
+        }
+        .back-home {
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255,255,255,0.5);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: color 0.2s;
+        }
+        .back-home:hover {
+            color: #e91e63;
+            text-decoration: none;
+        }
+        /* 首字母锚点导航 */
+        .alpha-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 32px;
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.04);
+            border-radius: 10px;
+        }
+        .alpha-nav a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            color: rgba(255,255,255,0.55);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.18s;
+        }
+        .alpha-nav a:hover {
+            background: rgba(233,30,99,0.2);
+            color: #e91e63;
+        }
+        .alpha-nav a.active {
+            background: #e91e63;
+            color: #fff;
+        }
+        /* 分组 */
+        .actor-group {
+            margin-bottom: 40px;
+            scroll-margin-top: 20px;
+        }
+        .group-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .group-initial {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #e91e63;
+            background: rgba(233,30,99,0.12);
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .group-count {
+            color: rgba(255,255,255,0.4);
+            font-size: 0.9rem;
+        }
+        /* 演员网格 */
+        .actor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 22px;
+        }
+        .actor-card {
+            text-align: center;
+            text-decoration: none;
+            color: #fff;
+            transition: transform 0.2s;
+            display: block;
+        }
+        .actor-card:hover {
+            transform: translateY(-5px);
+            color: #fff;
+            text-decoration: none;
+        }
+        .actor-avatar-wrap {
+            width: 110px;
+            height: 110px;
+            margin: 0 auto 10px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid rgba(255,255,255,0.12);
+            background: rgba(255,255,255,0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: border-color 0.2s;
+        }
+        .actor-card:hover .actor-avatar-wrap {
+            border-color: #e91e63;
+        }
+        .actor-avatar-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .actor-avatar-wrap .no-avatar {
+            font-size: 2.4rem;
+            color: rgba(255,255,255,0.35);
+        }
+        .actor-name {
+            font-size: 0.92rem;
+            line-height: 1.3;
+            max-height: 2.4em;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            padding: 0 4px;
+        }
+        .actor-card:hover .actor-name {
+            color: #e91e63;
+        }
+        .actor-work-count {
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.4);
+            margin-top: 3px;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 90px 0;
+            color: rgba(255,255,255,0.35);
+        }
+        .empty-state .icon {
+            font-size: 3.5rem;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-header">
+    <h1 class="page-title">演员总览</h1>
+    <a href="/" class="back-home">返回首页</a>
+</div>
+
+{{if .Order}}
+<!-- 首字母锚点导航 -->
+<div class="alpha-nav">
+    {{range .Order}}
+    <a href="#grp-{{.}}" class="alpha-link">{{.}}</a>
+    {{end}}
+</div>
+
+<!-- 按 Order 顺序遍历分组 -->
+{{range .Order}}
+<div class="actor-group" id="grp-{{.}}">
+    <div class="group-header">
+        <div class="group-initial">{{.}}</div>
+        <div class="group-count">{{len (index $.Groups .)}} 位演员</div>
+    </div>
+    <div class="actor-grid">
+        {{$actors := index $.Groups .}}
+        {{range $actors}}
+        <a href="/actor/{{.ID}}" class="actor-card">
+            <div class="actor-avatar-wrap">
+                {{if .Thumb}}
+                <img src="{{.Thumb}}" alt="{{.Name}}"
+                     onerror="this.outerHTML='<div class=\'no-avatar\'>💋</div>'">
+                {{else}}
+                <div class="no-avatar">💋</div>
+                {{end}}
+            </div>
+            <div class="actor-name" title="{{.Name}}">{{.Name}}</div>
+            <div class="actor-work-count">{{.MovieCount}} 部作品</div>
+        </a>
+        {{end}}
+    </div>
+</div>
+{{end}}
+{{else}}
+<div class="empty-state">
+    <div class="icon">👥</div>
+    <div>暂无演员数据，请先建立演员索引</div>
+</div>
+{{end}}
+
+<script src="/static/js/bootstrap.bundle.min.js"></script>
+<script>
+    // 点击锚点导航时高亮
+    document.querySelectorAll('.alpha-link').forEach(function(link) {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            var target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

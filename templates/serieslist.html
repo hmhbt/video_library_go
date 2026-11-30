@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系列分类 - 媒体库</title>
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+    <link href="/static/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            background: #1a1a1a;
+            color: #fff;
+            padding: 30px 40px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+            margin: 0;
+        }
+        .page-header {
+            display: flex;
+            align-items: center;
+            position: relative;
+            margin-bottom: 32px;
+            padding-bottom: 20px;
+            padding-top: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .page-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0 auto;
+        }
+        .back-home {
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255,255,255,0.5);
+            text-decoration: none;
+            font-size: 0.95rem;
+            padding: 6px 14px;
+            background: rgba(0,0,0,0.45);
+            border-radius: 20px;
+            transition: color 0.2s, background 0.2s;
+        }
+        .back-home:hover { color: #e91e63; background: rgba(0,0,0,0.7); }
+
+        /* 系列海报墙 —— 和 genres 16:9 卡片一致 */
+        .series-wall {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            padding-right: 44px;
+            gap: 20px;
+        }
+        .series-card {
+            position: relative;
+            display: block;
+            aspect-ratio: 16 / 9;
+            border-radius: 12px;
+            overflow: hidden;
+            text-decoration: none;
+            background: #222;
+            transition: transform 0.22s, box-shadow 0.22s;
+        }
+        .series-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(233,30,99,0.3);
+        }
+        .series-card:focus {
+            color: rgba(255,255,255,1);
+            text-decoration: none;
+            border-bottom: none;
+            outline: none;
+        }
+        .series-card .bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .series-card .overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(0deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.25) 55%, rgba(0,0,0,0.5) 100%);
+        }
+        .series-card .label {
+            position: absolute;
+            left: 0; right: 0; bottom: 0;
+            padding: 14px 16px;
+            z-index: 2;
+        }
+        .series-card .name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+            color: rgba(255,255,255,1);
+        }
+        .series-card .count {
+            font-size: 0.82rem;
+            color: rgba(255,255,255,0.8);
+            margin-top: 2px;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 90px 0;
+            color: rgba(255,255,255,0.35);
+        }
+        .empty-state .icon { font-size: 3.5rem; margin-bottom: 16px; opacity: 0.5; }
+        /* ==================== 右侧竖排字母索引（点击过滤） ==================== */
+        .alpha-index {
+            position: fixed;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            height: 88vh;
+            max-height: 620px;
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            padding: 6px 4px;
+            background: rgba(0,0,0,0.45);
+            border-radius: 14px;
+            z-index: 20;
+            user-select: none;
+        }
+        .alpha-letter {
+            flex: 1 1 0;
+            min-height: 0;
+            width: 24px;
+            padding: 0;
+            border: none;
+            border-radius: 5px;
+            background: transparent;
+            color: rgba(255,255,255,0.75);
+            font-size: 0.72rem;
+            font-weight: 600;
+            line-height: 1;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+        }
+        .alpha-letter:hover:not(.disabled) {
+            background: rgba(233,30,99,0.25);
+            color: #fff;
+        }
+        .alpha-letter.active {
+            background: #e91e63;
+            color: #fff;
+        }
+        .alpha-letter.disabled {
+            color: rgba(255,255,255,0.18);
+            cursor: default;
+        }
+        /* ==================== 移动端适配（对齐 index.html 两档） ==================== */
+        @media (max-width: 768px) {
+            body { padding: 16px 12px; }
+            .page-header {
+                padding-top: 4px;
+                padding-bottom: 12px;
+                margin-bottom: 20px;
+            }
+            .page-title { font-size: 1.4rem; }
+            .back-home { font-size: 0.8rem; padding: 4px 10px; }
+
+            .series-wall {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+                padding-right: 30px;
+            }
+            .series-card .name { font-size: 1rem; }
+            .series-card .label { padding: 10px 12px; }
+
+            .alpha-index {
+                right: 2px;
+                height: 76vh;
+                max-height: none;
+                padding: 4px 2px;
+            }
+            .alpha-letter { width: 20px; font-size: 0.62rem; }
+        }
+        @media (max-width: 375px) {
+            .page-title { font-size: 1.25rem; }
+            .series-wall { gap: 8px; padding-right: 26px; }
+            .alpha-letter { width: 18px; font-size: 0.58rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="page-header">
+    <h1 class="page-title">系列分类</h1>
+    <a href="/" class="back-home">返回首页</a>
+</div>
+
+{{if .Series}}
+<div class="series-wall" id="letterWall">
+    {{range .Series}}
+    <a href="{{.Link}}" class="series-card" data-letter="{{.Group}}">
+        {{if .Thumb}}
+        <img class="bg" src="{{.Thumb}}" alt="{{.Name}}"
+             onerror="this.onerror=null;this.src='/static/noposter.jpg';">
+        {{else}}
+        <div class="bg" style="background:linear-gradient(135deg,#2a2a3e,#1a1a2e);"></div>
+        {{end}}
+        <div class="overlay"></div>
+        <div class="label">
+            <div class="name">{{.Name}}</div>
+            <div class="count">{{.Count}} 部作品</div>
+        </div>
+    </a>
+    {{end}}
+</div>
+{{else}}
+<div class="empty-state">
+    <div class="icon">📂</div>
+    <div>暂无系列分类数据<br><small style="font-size:0.8em;opacity:0.6;">视频文件名需包含 "-" 前缀（如 COSQ-002）才能自动归类</small></div>
+</div>
+{{end}}
+
+<!-- 右侧竖排字母索引：0 / A-Z / #，点击过滤，再点恢复 -->
+<div class="alpha-index" id="alphaIndex"></div>
+<script>
+    (function () {
+        var LETTERS = ['0'].concat('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''), ['#']);
+        var wall = document.getElementById('letterWall');
+        var bar  = document.getElementById('alphaIndex');
+        // ★ 无数据时 wall 不存在，必须主动隐藏 bar，否则留一根 88vh 空竖条
+        if (!bar) return;
+        if (!wall) { bar.style.display = 'none'; return; }
+
+        var cards = Array.prototype.slice.call(wall.querySelectorAll('[data-letter]'));
+        if (cards.length === 0) { bar.style.display = 'none'; return; }
+
+        var available = {};
+        cards.forEach(function (c) { available[c.getAttribute('data-letter')] = true; });
+
+        var active = null;
+        function applyFilter(letter) {
+            cards.forEach(function (c) {
+                c.style.display = (letter === null || c.getAttribute('data-letter') === letter)
+                    ? '' : 'none';
+            });
+            Array.prototype.forEach.call(bar.children, function (btn) {
+                btn.classList.toggle('active', btn.getAttribute('data-letter') === letter);
+            });
+            active = letter;
+        }
+
+        LETTERS.forEach(function (L) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'alpha-letter';
+            b.setAttribute('data-letter', L);
+            b.textContent = L;
+            if (!available[L]) {
+                b.classList.add('disabled');
+                b.disabled = true;
+            } else {
+                b.addEventListener('click', function () {
+                    applyFilter(active === L ? null : L);   // 再点当前字母恢复全量
+                });
+            }
+            bar.appendChild(b);
+        });
+    })();
+</script>
+</body>
+</html>

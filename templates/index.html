@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JAV视频媒体库</title>
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+    <link href="/static/css/bootstrap.min.css" rel="stylesheet">
+        <style>
+        /* ========== CSS 变量（主题切换核心） ========== */
+        :root {
+            --card-title-color: #212529;
+        }
+        body.bg-custom-dark {
+            --card-title-color: rgba(255, 255, 255, 0.6);   /* ★ 对齐 genre 的标题色 */
+        }
+        /* 自定义深色背景 */
+        .bg-custom-dark {
+            background-color: #1a1a1a !important;
+        }
+        /* ★ 全站字体栈与三个总览页一致 */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+            margin: 0;
+        }
+        /* 导航栏微调 */
+        .navbar.bg-custom-dark {
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        /* ========== 顶部导航 ========== */
+        .navbar-content {
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+        .navbar-brand {
+            margin-right: 2rem;
+            color: rgba(255,255,255,0.8) !important;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+        .navbar-brand:hover {
+            color: #e91e63 !important;
+        }
+        .search-container {
+            display: flex;
+            align-items: center;
+            margin-left: auto;
+            gap: 12px;
+        }
+        /* 搜索框 */
+        #searchInput {
+            background: rgba(0,0,0,0.45);
+            border: 1px solid rgba(255,255,255,0.5);
+            border-radius: 20px;
+            color: rgba(255,255,255,0.85);
+            padding: 6px 14px;
+            font-size: 0.9rem;
+            width: 200px;
+            transition: border-color 0.2s, background 0.2s;
+        }
+        #searchInput::placeholder {color: rgba(255,255,255,0.35);}
+        #searchInput:focus {
+            background: rgba(0,0,0,0.6);
+            border-color: #e91e63;
+            color: #fff;
+            outline: none;
+            box-shadow: 0 0 0 0.15rem rgba(233,30,99,0.25);
+        }
+        /* 排序下拉框 */
+        .sort-select {
+            background: rgba(0,0,0,0.45);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 20px;
+            color: rgba(255,255,255,0.85);
+            padding: 6px 12px;
+            font-size: 0.9rem;
+            transition: border-color 0.2s, background 0.2s;
+        }
+        .sort-select:focus {
+            background: rgba(0,0,0,0.6);
+            border-color: #e91e63;
+            color: #fff;
+            outline: none;
+            box-shadow: 0 0 0 0.15rem rgba(233,30,99,0.25);
+        }
+        .sort-select option {
+            background: #2a2a2a;
+            color: #e0e0e0;
+        }
+
+        /* 总览入口按钮：与搜索框 / 排序框同款（边框、圆角、背景、字号统一） */
+        .genre-filter-btn {
+            display: inline-flex;
+            align-items: center;
+            color: rgba(255,255,255,0.85);
+            text-decoration: none;
+            font-size: 0.9rem;
+            padding: 6px 14px;
+            background: rgba(0,0,0,0.45);
+            border: 1px solid rgba(255,255,255,0.15);   /* ★ 和 .sort-select 一致 */
+            border-radius: 20px;
+            /* ★ 去掉 margin-right，整排间距统一交给 .search-container 的 gap:12px */
+            transition: color 0.2s, background 0.2s, border-color 0.2s;
+            white-space: nowrap;
+        }
+        .genre-filter-btn:hover {
+            color: #e91e63;
+            background: rgba(0,0,0,0.7);
+            border-color: rgba(233,30,99,0.4);
+        }
+
+        /* ========== 右侧字母索引栏（★ 与 genres/serieslist 的 .alpha-index 同款） ========== */
+        .letter-index {
+            position: fixed;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            height: 88vh;
+            max-height: 620px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1px;
+            z-index: 100;
+            padding: 6px 4px;
+            border-radius: 14px;
+            background: rgba(0, 0, 0, 0.45);
+            user-select: none;
+        }
+
+        .letter-index a {
+            flex: 1 1 0;
+            min-height: 0;
+            width: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-decoration: none;
+            line-height: 1;
+            border: none;
+            border-radius: 5px;
+            background: transparent;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .letter-index a:hover {
+            color: #fff;
+            background: rgba(233, 30, 99, 0.25);
+        }
+
+        .letter-index a.active {
+            color: #fff;
+            background: #e91e63;
+            font-weight: 600;
+        }
+
+        /* 视频总数 */
+        .video-count {
+            color: rgba(255,255,255,0.8);
+            margin-right: 0.5rem;
+            font-size: 0.95rem;
+            white-space: nowrap;
+        }
+
+        /* 播放次数角标样式 */
+        .play-count-badge {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            background: rgba(0,0,0,0.65);
+            color: rgba(255,255,255,0.85);
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            z-index: 2;
+        }
+        /* ========== 页面容器 ========== */
+        .container {
+            max-width: 2000px;
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+
+        /* ==================== 海报网格容器 ==================== */
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 16px; /* 卡片横向/纵向间距 */
+            padding: 0 2rem; /* 左右留边，避免贴边 */
+            justify-content: center; /* 居中显示，避免靠左对齐 */
+            margin: 0 auto;
+        }
+
+        /* ==================== 卡片本身：与 genre.html 的 .poster-card 同款 ==================== */
+        .video-card {
+            cursor: pointer;
+            height: 100%;
+            border: none;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.4);      /* ★ 0.1 → 0.4，深底上才有边界 */
+            background: transparent;
+            transition: all 0.2s ease;
+        }
+        .video-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 16px rgba(233,30,99,0.25); /* ★ 收敛的粉光晕 */
+        }
+
+        /* ========== 标题条：把 Bootstrap .card-body 变成实体条 ========== */
+        .video-card .card-body {
+            background: rgba(100, 100, 100, 0.1);
+            border-radius: 0 0 8px 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 0.7rem 0.75rem 0.6rem;
+        }
+        .card-title {
+            font-size: 0.9rem;
+            margin: 0;
+            text-align: left;
+            color: var(--card-title-color);
+            line-height: 1.4;
+            word-break: break-word;
+        }
+
+        /* ========== 海报图区域：上圆下方，和标题条拼成完整圆角矩形 ========== */
+        .video-thumbnail {
+            position: relative;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 380 / 540;
+            border-radius: 8px 8px 0 0;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .video-thumbnail img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* ========== 分页条：与 /series/{name}、/genre/{name} 的 .pager 完全一致 ========== */
+        .pager {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            margin: 28px 0 8px;
+        }
+        .pager a, .pager span {
+            min-width: 34px;
+            padding: 6px 10px;
+            text-align: center;
+            font-size: .85rem;
+            color: rgba(255,255,255,.75);
+            background: rgba(255,255,255,.06);
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 6px;
+            text-decoration: none;
+            transition: background .15s, color .15s;
+        }
+        .pager a:hover { color: #fff; background: rgba(233,30,99,.35); }
+        .pager .current { color: #fff; background: #e91e63; border-color: #e91e63; }
+        .pager .disabled { color: rgba(255,255,255,.2); background: transparent; }
+        .pager-info {
+            text-align: center;
+            color: rgba(255,255,255,.4);
+            font-size: .8rem;
+            margin: 0 0 20px;
+        }
+
+        /* ========== 移动端适配（合并为一组） ========== */
+        @media (max-width: 768px) {
+            .video-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+                padding: 0 0.5rem;
+            }
+            .navbar-content {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            .navbar-brand {
+                font-size: 1.1rem;
+                margin-right: 1rem;
+            }
+            .search-container {
+                width: 100%;
+                margin-left: 0;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            #searchInput {
+                flex: 1;
+                min-width: 120px;
+                width: auto;
+                font-size: 16px;
+            }
+            .sort-select {
+                flex: 1;
+                min-width: 100px;
+            }
+            .genre-filter-btn {
+                padding: 5px 10px;
+                font-size: 0.85rem;
+            }
+            .video-count {
+                font-size: 0.85rem;
+                width: 100%;
+            }
+            /* ★ 挪进 768 块：只在窄屏覆盖桌面尺寸 */
+            .letter-index {
+                right: 2px;
+                height: 76vh;
+                max-height: none;
+                padding: 4px 2px;
+            }
+            .letter-index a { width: 20px; font-size: 0.62rem; }
+        }
+        @media (max-width: 375px) {
+            #searchInput { min-width: 100px; font-size: 14px; }
+            .sort-select { font-size: 0.85rem; padding: 5px 8px; }
+            .genre-filter-btn { font-size: 0.8rem; padding: 4px 8px;}
+            /* ★ 挪进 375 块，继承上面 768 的 .letter-index 值 */
+            .letter-index a { width: 18px; font-size: 0.58rem; }
+        }
+        </style>
+
+</head>
+<body class="bg-custom-dark">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-custom-dark">
+        <div class="letter-index" id="letterIndex"></div>
+        <div class="container">
+            <div class="navbar-content">
+                <a class="navbar-brand" href="#">JAV视频库</a>
+                <span class="video-count">视频总数：{{.total_videos}}</span>
+                <div class="search-container">
+                    <a href="/genres/" class="genre-filter-btn">分类筛选</a>
+                    <a href="/serieslist" class="genre-filter-btn">系列筛选</a>
+                    <a href="/actors/" class="genre-filter-btn">演员总览</a>
+                    <label for="searchInput" class="visually-hidden">搜索视频</label>
+                    <input type="text" id="searchInput" class="form-control" placeholder="请输入搜索内容...">
+                    <label for="sortSelect" class="visually-hidden">排序方式</label>
+                    <select id="sortSelect" class="sort-select">
+                        <option value="time" selected>最近更新</option>
+                        <option value="name">名称排序</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- 卡片模板，静态HTML里包含类名，IDE能识别 -->
+        <template id="videoCardTemplate">
+            <div class="card video-card">
+                <div class="video-thumbnail">
+                    <img class="card-img-top" loading="lazy" alt="封面渲染失败">
+                    <span class="play-count-badge">▶️ <span class="pc-num">0</span></span>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title"></h5>
+                </div>
+            </div>
+        </template>
+        <div id="videoGrid" class="video-grid"></div>
+        <div id="pagination"></div>
+    </div>
+
+    <script>
+        let searchTimeout;
+        let currentPage = 1;      // 当前页码
+        const perPage = 100;      // 每页100张，和后端一致
+        let currentQuery = '';    // 记住当前搜索词，翻页时复用
+        let currentLetter = '';   // 当前字母筛选（空=不过滤）
+        let currentSort = 'time'; // 时间排序方式
+        let isFirstFilter = true;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // ★ 从 URL 参数恢复状态（放在 loadVideos() 之前）
+            const params = new URLSearchParams(window.location.search);
+
+            const q = params.get('q');
+            if (q) {
+                document.getElementById('searchInput').value = q;
+                currentQuery = q;
+            }
+
+            const letter = params.get('letter');
+            if (letter) {
+                currentLetter = letter === '0-9' ? '0' : letter;   // 旧书签归一化
+                document.querySelectorAll('.letter-index a').forEach(btn => {
+                    if (btn.dataset.letter === currentLetter) {
+                        btn.classList.add('active');
+                    }
+                });
+            }
+
+            const page = parseInt(params.get('page')) || 1;
+            if (page > 1) {
+                currentPage = page;
+            }
+
+            const sort = params.get('sort');
+            if (sort) {
+                currentSort = sort;
+                document.getElementById('sortSelect').value = sort;
+            }
+            loadVideos();
+            // 搜索事件
+            document.getElementById('searchInput').addEventListener('input', function(e) {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => {
+                    currentQuery = e.target.value;
+                    currentLetter = '';  // 用户输入搜索时，清除字母筛选
+                    document.querySelectorAll('.letter-index a').forEach(a => a.classList.remove('active'));
+                    isFirstFilter = true;
+                    currentPage = 1;
+                    loadVideos();
+                    syncUrl();
+                }, 300);
+            });
+            // 排序下拉框切换事件
+            document.getElementById('sortSelect').addEventListener('change', function(e) {
+                currentSort = e.target.value;
+                currentPage = 1;
+                loadVideos();
+                syncUrl();
+            });
+        });
+        const letterIndex = document.getElementById('letterIndex');
+        // ★ 与三个总览页一致：0（数字）→ A-Z → #（其它），共 28 档，全部可点
+        function addLetter(L, title) {
+            const a = document.createElement('a');
+            a.href = 'javascript:void(0)';
+            a.textContent = L;
+            a.dataset.letter = L;
+            a.title = title;
+            letterIndex.appendChild(a);
+        }
+        addLetter('0', '数字开头');
+        for (let i = 65; i <= 90; i++) {
+            const L = String.fromCharCode(i);
+            addLetter(L, `以 ${L} 开头（含中文拼音首字母）`);
+        }
+        addLetter('#', '其它符号开头');
+
+        // 字母点击事件
+        letterIndex.addEventListener('click', function(e) {
+            if (e.target.tagName !== 'A') return;
+            const letter = e.target.dataset.letter;
+            // 如果点击的是已经激活的字母 → 取消筛选
+            if (e.target.classList.contains('active')) {
+                clearLetterFilter();
+                return;
+            }
+            // 高亮当前选中的字母
+            letterIndex.querySelectorAll('a').forEach(a => a.classList.remove('active'));
+            e.target.classList.add('active');
+
+            // 正确赋值给 currentLetter，并清空 currentQuery
+            currentLetter = letter; // ★ 最终分组值：0 / A-Z / #
+            currentQuery = '';  // 清空搜索词，避免 q 和 letter 冲突
+            document.getElementById('searchInput').value = '';  // 搜索框清空
+            currentPage = 1;
+            loadVideos();
+            syncUrl();
+        });
+        // 清除字母筛选的通用函数
+        function clearLetterFilter() {
+            currentLetter = '';
+            isFirstFilter = true;
+            letterIndex.querySelectorAll('a').forEach(a => a.classList.remove('active'));
+            currentPage = 1;
+            loadVideos();
+            syncUrl();
+        }
+
+        // 处理浏览器返回按钮（页面从 bfcache 恢复时触发）
+        window.addEventListener('pageshow', function(event) {
+            if (event.persisted) {
+                // 页面从缓存恢复，重新从 URL 读取状态并加载
+                const params = new URLSearchParams(window.location.search);
+
+                currentQuery = params.get('q') || '';
+                currentLetter = params.get('letter') || '';
+                if (currentLetter === '0-9') currentLetter = '0';   // ★ 与 DOMContentLoaded 一致
+                currentPage = parseInt(params.get('page')) || 1;
+                currentSort = params.get('sort') || 'time';
+
+                // 更新 UI
+                document.getElementById('searchInput').value = currentQuery;
+                document.getElementById('sortSelect').value = currentSort;
+
+                // 高亮字母
+                document.querySelectorAll('#letterIndex a').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.letter === currentLetter);
+                });
+
+                loadVideos();
+            }
+        });
+
+        async function loadVideos() {
+            try {
+                // 拼接 page 参数，从后端拿分页结构
+                // 构建请求 URL，区分 letter 和 q
+                let apiUrl = `/api/videos?page=${currentPage}&per_page=${perPage}&sort=${currentSort}`;
+                if (currentLetter) {
+                    apiUrl += `&letter=${encodeURIComponent(currentLetter)}`;
+                } else {
+                    apiUrl += `&q=${encodeURIComponent(currentQuery)}`;
+                }
+                const response = await fetch(apiUrl);
+                if (!response.ok) {
+                    console.error('API 返回错误:', response.status);
+                    return;
+                }
+                const data = await response.json();   // data = {total, page, per_page, videos}
+                const videos = data.videos || [];
+
+                const videoGrid = document.getElementById('videoGrid');
+                videoGrid.innerHTML = '';
+                videos.forEach(video => videoGrid.appendChild(createVideoCard(video)));
+
+                // 渲染分页条
+                renderPagination(data.total, data.page, data.per_page);
+                // 翻页后回到顶部，体验更好
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } catch (error) {
+                console.error('加载视频失败:', error);
+            }
+        }
+
+        // 渲染分页条
+        function renderPagination(total, page, perPage) {
+            const totalPages = Math.max(1, Math.ceil(total / perPage));
+            const container = document.getElementById('pagination');
+            if (!container) return;
+            // 只有 1 页就不显示分页条，与 series.html 的"总页数大于 1 才显示"一致
+            if (totalPages <= 1) {
+                container.innerHTML = '';
+                return;
+            }
+
+            // ★ 与后端 series.go / main.go 的 window=5「靠边补齐」同款：
+            //   首页显示 1..5，末页显示末 5 页，总页数不足 5 时不造不存在的页码
+            const WINDOW = 5;
+            let from = Math.max(1, page - 2);
+            let to = Math.min(totalPages, page + 2);
+            if (from === 1) to = Math.min(WINDOW, totalPages);
+            if (to === totalPages) from = Math.max(1, totalPages - WINDOW + 1);
+
+            const item = (label, target, cls) => {
+                if (cls === 'disabled') return `<span class="disabled">${label}</span>`;
+                if (cls === 'current') return `<span class="current">${label}</span>`;
+                return `<a href="javascript:void(0)" onclick="goToPage(${target})">${label}</a>`;
+            };
+
+            const hasPrev = page > 1;
+            const hasNext = page < totalPages;
+            let html = '<div class="pager">';
+            html += hasPrev
+                ? item('«', 1) + item('‹', page - 1)
+                : item('«', 0, 'disabled') + item('‹', 0, 'disabled');
+            for (let p = from; p <= to; p++) {
+                html += (p === page) ? item(p, p, 'current') : item(p, p);
+            }
+            html += hasNext
+                ? item('›', page + 1) + item('»', totalPages)
+                : item('›', 0, 'disabled') + item('»', 0, 'disabled');
+            html += '</div>';
+            html += `<p class="pager-info">第 ${page} / ${totalPages} 页 · 共 ${total} 个视频</p>`;
+            container.innerHTML = html;
+        }
+
+        // 切换页码
+        function goToPage(page) {
+            if (page < 1) return;
+            currentPage = page;
+            loadVideos();
+            syncUrl();
+        }
+
+        // ★ 把当前筛选状态写入 URL（不刷新页面）
+        function syncUrl() {
+            const params = new URLSearchParams();
+            // 搜索关键词：直接用 currentQuery 变量，和 loadVideos() 保持一致
+            if (currentQuery) params.set('q', currentQuery);
+            // 字母筛选
+            if (currentLetter) params.set('letter', currentLetter);
+            // 排序：只在非默认值时写入，避免 URL 冗余
+            if (currentSort && currentSort !== 'time') params.set('sort', currentSort);
+            // 当前页码
+            if (currentPage > 1) params.set('page', currentPage);
+            const newUrl = params.toString() ? '/?' + params.toString() : '/';
+            if (isFirstFilter) {
+                // 首次筛选：替换当前条目（首页 → 筛选结果）
+                history.replaceState(null, '', newUrl);
+                isFirstFilter = false;
+            } else {
+                // 翻页：也用 replaceState，避免历史记录爆炸
+                history.replaceState(null, '', newUrl);
+            }
+        }
+
+        function createVideoCard(video) {
+            // 模板内容
+            const template = document.getElementById('videoCardTemplate');
+            const card = template.content.cloneNode(true).firstElementChild;
+            const detailUrl = `/detail/${encodeURIComponent(video.base_name)}`;
+            // 点击卡片时先追踪播放，再跳转
+            card.onclick = () => {window.location.href = detailUrl;};
+            const img = card.querySelector('img');
+            img.src = video.poster_path;
+            img.alt = video.title || '未命名视频';
+            const title = card.querySelector('.card-title');
+            title.textContent = video.title || '未命名视频';
+            title.title = video.title || '未命名视频'; // 悬停显示完整标题
+
+            // 填充播放次数到角标
+            const badge = card.querySelector('.pc-num');
+            if (badge) badge.textContent = video.play_count || 0;
+
+            return card;
+        }
+    </script>
+</body>
+</html> 

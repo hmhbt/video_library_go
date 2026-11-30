@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{.ActorName}} 的作品</title>
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+    <link href="/static/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            background: #141414;
+            color: #fff;
+            padding: 30px 40px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+            margin: 0;
+        }
+
+        /* 左上角：返回演员总览 */
+        .top-nav-left {
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 100;
+        }
+        /* 右上角：返回上一页 */
+        .top-nav-right {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 100;
+        }
+        .back-link {
+            color: rgba(255,255,255,0.55);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: color 0.2s;
+            /* 圆角按钮样式 */
+            display: inline-block;
+            padding: 6px 14px;
+            background: rgba(0,0,0,0.45);
+            border-radius: 20px;
+        }
+        .back-link:hover {
+            color: #e91e63;
+            text-decoration: none;
+        }
+        .actor-header {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            margin-bottom: 36px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .avatar-img {
+            width: 130px;
+            height: 130px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 3px solid rgba(233,30,99,0.35);
+            flex-shrink: 0;
+        }
+        .no-avatar {
+            width: 130px;
+            height: 130px;
+            background: linear-gradient(135deg, rgba(233,30,99,0.15), rgba(255,255,255,0.06));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.4rem;
+            flex-shrink: 0;
+            border: 3px solid rgba(255,255,255,0.1);
+        }
+        .actor-header h1 {
+            font-size: 2.1rem;
+            font-weight: 700;
+            margin: 0 0 8px 0;
+            letter-spacing: 0.5px;
+        }
+        .actor-header .count {
+            color: rgba(255,255,255,0.45);
+            font-size: 1rem;
+        }
+        .section-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: rgba(255,255,255,0.9);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 18px;
+            background: #e91e63;
+            border-radius: 2px;
+        }
+        /* 海报墙 */
+        .poster-wall {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(172px, 1fr));
+            gap: 22px;
+        }
+        .poster-card {
+            display: block;
+            text-decoration: none;
+            color: #fff;
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
+            border-radius: 8px;
+        }
+        .poster-card:hover {
+            transform: translateY(-6px);
+            color: #fff;
+            text-decoration: none;
+        }
+        .poster-card .poster-img {
+            width: 100%;
+            aspect-ratio: 380 / 540;
+            object-fit: cover;
+            border-radius: 8px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.55);
+            background: #222;
+            transition: box-shadow 0.22s ease;
+        }
+        .poster-card .title {
+            margin-top: 10px;
+            padding: 12px 12px 12px;
+            font-size: 0.9rem;
+            border-radius: 0 0 8px 8px;
+            line-height: 1.35;
+            color: rgba(255,255,255,0.82);
+        }
+        .poster-card:hover .title {
+            box-shadow: 0 8px 26px rgba(233,30,99,0.25);
+        }
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 90px 0;
+            color: rgba(255,255,255,0.35);
+        }
+        .empty-state .icon {
+            font-size: 3.5rem;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        /* ========== 分页样式（和首页统一风格） ========== */
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            margin: 2rem 0 1rem;
+            flex-wrap: wrap;
+        }
+        .pagination .page-link {
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            color: rgba(255, 255, 255, 0.85);
+            padding: 6px 14px;
+            font-size: 0.9rem;
+            min-width: 38px;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+        .pagination .page-link:hover {
+            color: #C11C84;
+            background: rgba(0, 0, 0, 0.7);
+            border-color: rgba(193, 28, 132, 0.4);
+        }
+        .pagination .page-item.active .page-link {
+            background: rgba(193, 28, 132, 0.15);
+            border-color: #C11C84;
+            color: #C11C84;
+            font-weight: 600;
+            box-shadow: 0 0 0 0.15rem rgba(193, 28, 132, 0.25);
+        }
+        .pagination .page-item.disabled .page-link {
+            opacity: 0.35;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+
+        /* ========== 移动端适配 ========== */
+        @media (max-width: 768px) {
+            body {
+                padding: 20px 14px;   /* 小屏减少左右留白 */
+            }
+            .top-nav-left {
+                top: 0.6rem;
+                left: 0.6rem;
+            }
+            .top-nav-right {
+                top: 0.6rem;
+                right: 0.6rem;
+            }
+            .actor-header {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                gap: 16px;
+                margin-bottom: 24px;
+                padding-bottom: 18px;
+            }
+            .actor-header h1 {
+                font-size: 1.6rem;
+            }
+            /* 海报墙：2列，和首页一致 */
+            .poster-wall {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+            .poster-card .title {
+                font-size: 0.8rem;
+                padding: 8px;
+            }
+            .section-title {
+                font-size: 1rem;
+                margin-bottom: 14px;
+            }
+            /* 分页小屏适配 */
+            .pagination {
+                gap: 3px;
+                margin: 1.5rem 0 1rem;
+            }
+            .pagination .page-link {
+                padding: 5px 10px;
+                font-size: 0.85rem;
+                min-width: 32px;
+            }
+        }
+
+        @media (max-width: 375px) {
+            .poster-wall {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+            .actor-header h1 {
+                font-size: 1.4rem;
+            }
+            .back-link {
+                font-size: 0.85rem;
+                padding: 5px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- 左上角：返回演员总览 -->
+<div class="top-nav-left">
+    <a href="/actors/" class="back-link">演员总览</a>
+</div>
+<!-- 右上角：返回上一级页面 -->
+<div class="top-nav-right">
+    <a href="javascript:void(0)" onclick="if(document.referrer.match(/\/(video|detail)\//)){history.back()}else{location.href='/actors/'}" class="back-link">返回上一页 → </a>
+</div>
+
+<div class="actor-header">
+    {{if .Thumb}}
+    <img class="avatar-img" src="{{.Thumb}}" alt="{{.ActorName}}"
+         onerror="this.outerHTML='<div class=\'no-avatar\'>💋</div>'">
+    {{else}}
+    <div class="no-avatar">💋</div>
+    {{end}}
+    <div>
+        <h1>{{.ActorName}}</h1>
+        <div class="count">共 {{.Total}} 部作品</div>
+    </div>
+</div>
+
+{{if .Movies}}
+<div class="section-title">作品列表</div>
+<div class="poster-wall">
+    {{range .Movies}}
+    <a href="{{.DetailPath}}" class="poster-card">
+        <img class="poster-img" src="{{if .PosterPath}}{{.PosterPath}}{{else}}/static/noposter.jpg{{end}}" alt="{{.Title}}"
+             onerror="this.onerror=null; this.src='/static/noposter.jpg';">
+        <div class="title" title="{{.Title}}">{{.Title}}</div>
+    </a>
+    {{end}}
+</div>
+<div id="pagination"></div>
+{{else}}
+<div class="empty-state">
+    <div class="icon">🎬</div>
+    <div>暂无作品数据</div>
+</div>
+{{end}}
+<script>
+    function renderPagination(total, page, perPage) {
+        const totalPages = Math.max(1, Math.ceil(total / perPage));
+        const container = document.getElementById('pagination');
+        if (!container || totalPages <= 1) { container.innerHTML = ''; return; }
+
+        let html = `<ul class="pagination justify-content-center my-4">`;
+
+        // 上一页
+        html += `<li class="page-item ${page <= 1 ? 'disabled' : ''}">
+            <a class="page-link" href="javascript:void(0)" onclick="goToPage(${page - 1})">上一页</a></li>`;
+
+        // 页码
+        for (let p = 1; p <= totalPages; p++) {
+            html += `<li class="page-item ${p === page ? 'active' : ''}">
+                <a class="page-link" href="javascript:void(0)" onclick="goToPage(${p})">${p}</a></li>`;
+        }
+
+        // 下一页
+        html += `<li class="page-item ${page >= totalPages ? 'disabled' : ''}">
+            <a class="page-link" href="javascript:void(0)" onclick="goToPage(${page + 1})">下一页</a></li>`;
+
+        html += `</ul>`;
+        container.innerHTML = html;
+    }
+
+    function goToPage(page) {
+        if (page < 1) return;
+        const url = new URL(window.location.href);
+        url.searchParams.set('page', page);
+        // 保留已有的 sort 参数
+        const currentSort = url.searchParams.get('sort') || 'time';
+        url.searchParams.set('sort', currentSort);
+        window.location.href = url.toString();
+    }
+    // 页面加载时渲染分页
+    document.addEventListener('DOMContentLoaded', function() {
+        const total = Number("{{.Total}}") || 0;
+        const page  = Number("{{.Page}}") || 1;
+        const perPage = Number("{{.PerPage}}") || 30;
+        if (total > 0) {
+            renderPagination(total, page, perPage);
+        }
+    });
+</script>
+</body>
+</html>

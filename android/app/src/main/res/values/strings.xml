@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Video Library</string>
+    <string name="loading">加载中...</string>
+    <string name="error_loading">加载失败</string>
+    <string name="retry">重试</string>
+    <string name="no_results">没有找到结果</string>
+    <string name="search_hint">搜索视频...</string>
+    <string name="cd_rewind">后退10秒</string>
+    <string name="cd_play_pause">播放或暂停</string>
+    <string name="cd_forward">前进10秒</string>
+</resources>

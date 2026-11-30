@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.SeriesName}} - 系列分类</title>
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+    <link href="/static/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            background: #1a1a1a;
+            color: #fff;
+            padding: 30px 40px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+            margin: 0;
+        }
+        /* 返回按钮：右上角固定 */
+        .back-link {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            color: rgba(255,255,255,0.5);
+            text-decoration: none;
+            font-size: 0.95rem;
+            padding: 6px 14px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 20px;
+            transition: color 0.2s, background 0.2s;
+            z-index: 10;
+        }
+        .back-link:hover {color: #e91e63; background: rgba(0,0,0,0.7); text-decoration: none;}
+
+        /* 系列标题 */
+        .series-page-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0 0 28px 0;
+            text-align: center;
+        }
+
+        /* 视频海报墙 —— 和 genre.html 完全一致 */
+        .poster-wall {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 16px;
+            padding: 0 1rem;
+            justify-content: center;
+            margin: 0 auto;
+            max-width: 2000px;
+        }
+
+        .poster-card {
+            cursor: pointer;
+            height: 100%;
+            border: none;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+            background: transparent;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+        .poster-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 16px rgba(233,30,99,0.25);
+        }
+
+        .video-thumbnail {
+            position: relative;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 380 / 540;
+            border-radius: 8px 8px 0 0;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .video-thumbnail img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .card-title {
+            font-size: 0.9rem;
+            margin: 0;
+            text-align: left;
+            background: rgba(100, 100, 100, 0.1);
+            color: rgba(255,255,255,0.6);
+            border-radius: 0 0 8px 8px;
+            align-items: flex-start;
+            padding: 0.7rem 0.75rem 0.6rem;
+            line-height: 1.4;
+            word-break: break-word;
+            border-bottom: none;
+            text-decoration: none;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .empty-state {
+            text-align: center;
+            padding: 90px 0;
+            color: rgba(255,255,255,0.35);
+        }
+        .empty-state .icon { font-size: 3.5rem; margin-bottom: 16px; opacity: 0.5; }
+
+        /* 结果计数 */
+        .result-count {
+            text-align: center;
+            color: rgba(255,255,255,0.4);
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+        }
+
+        /* ==================== 分页条 ==================== */
+        .pager {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            margin: 28px 0 8px;
+        }
+        .pager a, .pager span {
+            min-width: 34px;
+            padding: 6px 10px;
+            text-align: center;
+            font-size: .85rem;
+            color: rgba(255,255,255,.75);
+            background: rgba(255,255,255,.06);
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 6px;
+            text-decoration: none;
+            transition: background .15s, color .15s;
+        }
+        .pager a:hover { color: #fff; background: rgba(233,30,99,.35); }
+        .pager .current { color: #fff; background: #e91e63; border-color: #e91e63; }
+        .pager .disabled { color: rgba(255,255,255,.2); background: transparent; }
+        .pager-info {
+            text-align: center;
+            color: rgba(255,255,255,.4);
+            font-size: .8rem;
+            margin: 0 0 20px;
+        }
+
+        /* ==================== 移动端适配 ==================== */
+        @media (max-width: 768px) {
+            body { padding: 16px 12px; }
+            .series-page-title { font-size: 1.4rem; margin-bottom: 18px; }
+            .back-link { top: 0.5rem; right: 0.5rem; font-size: 0.8rem; padding: 4px 10px; }
+            .poster-wall {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+                padding: 0;
+            }
+        }
+        @media (max-width: 375px) {
+            .series-page-title { font-size: 1.25rem; }
+            .poster-wall { gap: 6px; }
+        }
+    </style>
+</head>
+<body>
+<!-- 返回按钮：回到系列总览 -->
+<a href="/serieslist" class="back-link">返回系列总览</a>
+
+<!-- 系列标题 -->
+<h1 class="series-page-title">{{.SeriesName}}</h1>
+
+{{if .Videos}}
+<p class="result-count">共 {{.Total}} 个视频</p>
+<div class="poster-wall">
+    {{range .Videos}}
+    <a href="{{.DetailPath}}" class="poster-card">
+        <div class="video-thumbnail">
+            <img src="{{if .PosterPath}}{{.PosterPath}}{{else}}/static/noposter.jpg{{end}}" alt="{{.Title}}"
+                 onerror="this.onerror=null; this.src='/static/noposter.jpg';">
+        </div>
+        <div class="card-title" title="{{.Title}}">{{.Title}}</div>
+    </a>
+    {{end}}
+</div>
+{{else}}
+<div class="empty-state">
+    <div class="icon">🎬</div>
+    <div>「{{.SeriesName}}」系列下暂无作品</div>
+</div>
+{{end}}
+
+{{if gt .TotalPages 1}}
+<div class="pager">
+    {{if .HasPrev}}<a href="{{.FirstURL}}" aria-label="首页">«</a><a href="{{.PrevURL}}" aria-label="上一页">‹</a>
+    {{else}}<span class="disabled">«</span><span class="disabled">‹</span>{{end}}
+    {{range .PageLinks}}
+    {{if .Current}}<span class="current">{{.Num}}</span>{{else}}<a href="{{.URL}}">{{.Num}}</a>{{end}}
+    {{end}}
+    {{if .HasNext}}<a href="{{.NextURL}}" aria-label="下一页">›</a><a href="{{.LastURL}}" aria-label="末页">»</a>
+    {{else}}<span class="disabled">›</span><span class="disabled">»</span>{{end}}
+</div>
+<p class="pager-info">第 {{.Page}} / {{.TotalPages}} 页 · 共 {{.Total}} 个视频</p>
+{{end}}
+</body>
+</html>

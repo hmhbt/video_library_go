@@ -1,0 +1,32 @@
+﻿# 服务监听配置
+server:
+  host: "192.168.2.5"
+  port: 8100
+  # 网关 Nginx 的内网口 IP
+  # 多个可信源 如：trusted_proxies: ["192.168.2.4", "127.0.0.1", "::1"]
+  trusted_proxies: ["192.168.2.4"]
+
+# 扫描媒体目录（必须真实存在，否则 LoadConfig 直接报错退出）
+directories:
+  - "/srv/video_library"
+  # - "/mnt/hdd1/movies"
+
+# 数据库：建议写绝对路径，避免哪天 WorkingDirectory 后库换位置
+database:
+  path: "/srv/video_library_go/library.db"
+
+paths:
+  # 运行时从磁盘读，建议写绝对路径
+  static: "/srv/video_library_go/static"
+
+  # ★ 填「根」不是填 actors 子目录：代码会拼成 <actor_root>/actors/<演员名>/folder.jpg|png
+  #   没有统一演员目录就留空 ""，跳过该分支
+  actor_root: "/srv/video_library_go"
+
+# 日志 debug / info / warn / error
+log:
+  level: "info"
+
+api:
+  default_per_page: 100
+  max_per_page: 500

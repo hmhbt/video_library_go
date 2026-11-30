@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!--
+      信任锚 = 系统根(Let's Encrypt / 正规 CA) + 用户安装的 CA(内网自签根)。
+      并列是「并集」：
+        · 当前网关是 Let's Encrypt → 系统根直接命中，user 那张空着不影响；
+        · 将来切内网自签 → 手机装一次根 CA 即可，APK / NSC / Kotlin 全不动。
+      ⚠️ 放 base-config 而非 debug-overrides：正式包也要能连自签证书。
+      ⚠️ 不要给业务域名单开 domain-config 自己声明 trust-anchors，
+         子级一旦声明就覆盖父级集合，反而把 system / user 踢掉。
+    -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
+
+    <!-- 仅模拟器本地调试：只放开明文，不声明 trust-anchors → 自动继承上面并集 -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">10.0.2.2</domain>
+    </domain-config>
+</network-security-config>
